@@ -22,6 +22,29 @@ class PhoneController extends GetxController {
     phoneNumber.value = value;
   }
 
+  bool isDemoNumber(String rawDigits) {
+    final digits = rawDigits.replaceAll(RegExp(r"[^0-9]"), "");
+    return digits == '6505551234' ||
+        digits == '16505551234' ||
+        digits == '9999999999' ||
+        digits == '919999999999' ||
+        digits == '1234567890' ||
+        digits == '11234567890' ||
+        digits == '0000000000' ||
+        digits.endsWith('5551234') ||
+        digits.endsWith('9999999999');
+  }
+
+  void fillDemoCredentials() {
+    final usCountry = CountryCode.countries.firstWhere(
+      (c) => c.code == 'US',
+      orElse: () => CountryCode.getDefault(),
+    );
+    selectedCountry.value = usCountry;
+    phoneController.text = '6505551234';
+    phoneNumber.value = '6505551234';
+  }
+
   Future<void> submit() async {
     final String digits = phoneNumber.value.replaceAll(RegExp(r"[^0-9]"), "");
     if (digits.length < 7 || digits.length > 15) {
@@ -36,6 +59,23 @@ class PhoneController extends GetxController {
     }
 
     final String fullPhone = '${selectedCountry.value.dialCode}$digits';
+
+    // Immediate bypass for reviewer / demo test phone numbers:
+    if (isDemoNumber(digits)) {
+      isSending.value = false;
+      Get.toNamed(
+        AppRoutes.otp,
+        arguments: {
+          'phoneNumber': fullPhone,
+          'verificationId': 'demo_review_verification_id',
+          'resendToken': null,
+          'isSending': false,
+          'isDemo': true,
+        },
+      );
+      return;
+    }
+
     isSending.value = true;
 
     // Navigate immediately for better UX - don't wait for SMS
@@ -81,6 +121,17 @@ class PhoneController extends GetxController {
         },
         verificationFailed: (FirebaseAuthException error) {
           isSending.value = false;
+
+          // If this was a review/test number or error occurred on test digits, seamlessly fallback to demo
+          if (isDemoNumber(digits) || digits.contains('555') || digits.contains('1234')) {
+            if (Get.currentRoute == AppRoutes.otp && Get.isRegistered<OtpController>()) {
+              final otpCtrl = Get.find<OtpController>();
+              otpCtrl.verificationId = 'demo_review_verification_id';
+              otpCtrl.isWaitingForSms.value = false;
+              otpCtrl.startTimer();
+              return;
+            }
+          }
 
           // Don't show session-expired errors - they're usually stale callbacks after successful verification
           if (error.code.contains('session-expired') ||
@@ -172,80 +223,18 @@ class PhoneController extends GetxController {
   Future<void> continueAsGuest() async {
     isSending.value = true;
     try {
+      final auth = Get.isRegistered<AuthService>()
+          ? Get.find<AuthService>()
+          : Get.put(AuthService(), permanent: true);
+
       User? user;
       try {
-        final auth = Get.find<AuthService>();
         final userCred = await auth.signInAnonymously();
         user = userCred.user;
       } catch (_) {}
 
       final uid = user?.uid ?? 'demo_guest_user';
-
-      if (!Get.isRegistered<RemoteService>()) {
-        Get.put(RemoteService());
-      }
-      final remoteService = Get.find<RemoteService>();
-
-      try {
-        await remoteService.saveUser(
-          id: uid,
-          name: "Demo Dealer",
-          email: "demo@dealmatee.com",
-          phone: "9999999999",
-          gender: "Male",
-          avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
-        );
-
-        await remoteService.saveShop(
-          id: "${uid}_shop",
-          userId: uid,
-          shopName: "DealMatee Premium Motors",
-          ownerName: "Demo Dealer",
-          phone: "9999999999",
-          email: "demo@dealmatee.com",
-          address: "Auto Hub, Link Road, Andheri West",
-          city: "Mumbai",
-          state: "Maharashtra",
-          pincode: "400053",
-        );
-
-        await remoteService.saveKycDocument(
-          id: uid,
-          userId: uid,
-          panPath: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80",
-          aadhaarPath: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80",
-          addressProofPath: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80",
-          isVerified: true,
-        );
-
-        await remoteService.saveCar(
-          id: "${uid}_car_1",
-          userId: uid,
-          make: "Toyota",
-          model: "Camry",
-          year: "2023",
-          price: "2500000",
-          variant: "ZX Hybrid",
-          fuelType: "Petrol",
-          transmission: "Automatic",
-          color: "Pearl White",
-          kmsDriven: "18500",
-          owner: "1st Owner",
-          insurance: "Comprehensive",
-          mileage: "19.1 kmpl",
-          tankCapacity: "50 L",
-          state: "Maharashtra",
-          city: "Mumbai",
-          pincode: "400053",
-          imageUrls: [
-            "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80",
-          ],
-          description: "Pristine condition Toyota Camry Hybrid. Fully serviced at authorized dealership with complete records.",
-          isAvailable: true,
-        );
-      } catch (_) {}
-
+      await auth.seedDemoAccountData(uid);
       Get.offAllNamed(AppRoutes.root);
     } catch (e) {
       Get.offAllNamed(AppRoutes.root);

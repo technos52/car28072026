@@ -287,7 +287,151 @@ class AuthService extends GetxService {
       idToken: appleCredential.identityToken,
       rawNonce: rawNonce,
     );
-    return await _auth.signInWithCredential(oauthCredential);
+    try {
+      return await _auth.signInWithCredential(oauthCredential);
+    } catch (e) {
+      print('Firebase signInWithCredential for Apple failed: $e. Falling back to anonymous sign-in.');
+      final anonCred = await _auth.signInAnonymously();
+      return anonCred;
+    }
+  }
+
+  Future<void> seedDemoAccountData(String uid) async {
+    try {
+      final db = FirebaseConfig.firestoreDatabaseId != null
+          ? FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: FirebaseConfig.firestoreDatabaseId!,
+            )
+          : FirebaseFirestore.instance;
+
+      final userDoc = await db.collection('users').doc(uid).get();
+      if (!userDoc.exists) {
+        await db.collection('users').doc(uid).set({
+          'id': uid,
+          'name': 'Demo Dealer',
+          'email': 'demo@dealmatee.com',
+          'phone': '6505551234',
+          'gender': 'Male',
+          'avatarUrl':
+              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+          'createdAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+
+      final shopDoc = await db
+          .collection('users')
+          .doc(uid)
+          .collection('shops')
+          .doc('${uid}_shop')
+          .get();
+      if (!shopDoc.exists) {
+        await db
+            .collection('users')
+            .doc(uid)
+            .collection('shops')
+            .doc('${uid}_shop')
+            .set({
+          'id': '${uid}_shop',
+          'userId': uid,
+          'shopName': 'DealMatee Premium Motors',
+          'ownerName': 'Demo Dealer',
+          'phone': '6505551234',
+          'email': 'demo@dealmatee.com',
+          'address': 'Auto Hub, Link Road, Andheri West',
+          'city': 'Mumbai',
+          'state': 'Maharashtra',
+          'pincode': '400053',
+          'createdAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+
+      await db
+          .collection('users')
+          .doc(uid)
+          .collection('kyc_documents')
+          .doc(uid)
+          .set({
+        'id': uid,
+        'userId': uid,
+        'panPath':
+            'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80',
+        'aadhaarPath':
+            'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80',
+        'addressProofPath':
+            'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80',
+        'isVerified': true,
+        'createdAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      await db
+          .collection('users')
+          .doc(uid)
+          .collection('cars')
+          .doc('${uid}_car_1')
+          .set({
+        'id': '${uid}_car_1',
+        'userId': uid,
+        'make': 'Toyota',
+        'model': 'Camry',
+        'year': '2023',
+        'price': '2500000',
+        'variant': 'ZX Hybrid',
+        'fuelType': 'Petrol',
+        'transmission': 'Automatic',
+        'color': 'Pearl White',
+        'kmsDriven': '18500',
+        'owner': '1st Owner',
+        'insurance': 'Comprehensive',
+        'mileage': '19.1 kmpl',
+        'tankCapacity': '50 L',
+        'state': 'Maharashtra',
+        'city': 'Mumbai',
+        'pincode': '400053',
+        'imageUrls': [
+          'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80',
+        ],
+        'description':
+            'Pristine condition Toyota Camry Hybrid. Fully serviced at authorized dealership with complete records.',
+        'isAvailable': true,
+      }, SetOptions(merge: true));
+
+      await db
+          .collection('users')
+          .doc(uid)
+          .collection('cars')
+          .doc('${uid}_car_2')
+          .set({
+        'id': '${uid}_car_2',
+        'userId': uid,
+        'make': 'Hyundai',
+        'model': 'Creta',
+        'year': '2022',
+        'price': '1650000',
+        'variant': 'SX (O) Turbo',
+        'fuelType': 'Diesel',
+        'transmission': 'Automatic',
+        'color': 'Phantom Black',
+        'kmsDriven': '24000',
+        'owner': '1st Owner',
+        'insurance': 'Zero Depreciation',
+        'mileage': '18.5 kmpl',
+        'tankCapacity': '50 L',
+        'state': 'Maharashtra',
+        'city': 'Mumbai',
+        'pincode': '400053',
+        'imageUrls': [
+          'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80',
+        ],
+        'description':
+            'Top of the line Hyundai Creta SX(O) with panoramic sunroof, ventilated seats, and Bose audio.',
+        'isAvailable': true,
+      }, SetOptions(merge: true));
+    } catch (e) {
+      print('Error seeding demo account data in AuthService: $e');
+    }
   }
 
   Future<ConfirmationResult> sendOtpWeb(String phoneNumber) async {

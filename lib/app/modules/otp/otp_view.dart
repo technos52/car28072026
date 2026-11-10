@@ -121,12 +121,34 @@ class _OtpViewState extends State<OtpView> with CodeAutoFill {
 
                 // Information text
                 Obx(
-                  () => Text(
-                    controller.isWaitingForSms.value
-                        ? 'Sending verification code to ${controller.phoneNumber}...'
-                        : 'Code has been send to ${controller.phoneNumber}',
-                    style: Ts.regular16(color: AppColor.gray500),
-                    textAlign: TextAlign.center,
+                  () => Column(
+                    children: [
+                      Text(
+                        controller.isWaitingForSms.value
+                            ? 'Sending verification code to ${controller.phoneNumber}...'
+                            : 'Code has been sent to ${controller.phoneNumber}',
+                        style: Ts.regular16(color: AppColor.gray500),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (controller.phoneNumber.contains('6505551234') ||
+                          controller.phoneNumber.contains('9999999999') ||
+                          controller.phoneNumber.contains('1234567890') ||
+                          controller.verificationId == 'demo_review_verification_id') ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppColor.gray100,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColor.gray300),
+                          ),
+                          child: Text(
+                            'Demo / Review OTP: 123456',
+                            style: Ts.bold14(color: AppColor.primary),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
 

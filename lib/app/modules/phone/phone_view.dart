@@ -110,7 +110,30 @@ class PhoneView extends GetView<PhoneController> {
                     ),
                   ],
                 ),
-                const Hbox(20),
+                const Hbox(8),
+                GestureDetector(
+                  onTap: () => controller.fillDemoCredentials(),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColor.gray100,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColor.gray300),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.touch_app_outlined, size: 16, color: AppColor.primary),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Reviewer Demo: +1 650 555 1234 (Tap to fill)',
+                          style: Ts.medium12(color: AppColor.primary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Hbox(16),
                 Obx(() => AppButton(
                   text: controller.isSending.value ? 'Sending...' : 'Send OTP',
                   onPressed: controller.isSending.value ? null : controller.submit,

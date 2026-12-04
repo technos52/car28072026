@@ -13,6 +13,7 @@ class OtpController extends GetxController {
 
   // Timer for resend functionality
   Timer? _resendTimer;
+  Timer? _pollingTimer;
   final RxInt timerCount = 60.obs;
   final RxBool canResend = false.obs;
 
@@ -26,10 +27,10 @@ class OtpController extends GetxController {
 
   // Prevent multiple verifications
   bool _isProcessing = false;
+  bool _isDisposed = false;
 
   // Compatibility properties for existing UI
-  bool get isDisposed =>
-      false; // Always false since we don't use disposal tracking
+  bool get isDisposed => _isDisposed;
 
   @override
   void onInit() {
@@ -67,11 +68,25 @@ class OtpController extends GetxController {
     }
   }
 
+  void updateVerificationSession(String newVerificationId, int? newResendToken) {
+    _pollingTimer?.cancel();
+    verificationId = newVerificationId;
+    resendToken = newResendToken;
+    isWaitingForSms.value = false;
+    _startResendTimer();
+  }
+
   void _waitForVerificationId() {
+    _pollingTimer?.cancel();
     // Poll for verification ID update from phone controller
-    Timer.periodic(const Duration(milliseconds: 500), (timer) {
-      if (timer.tick > 60) {
-        // 30 seconds timeout
+    _pollingTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+      if (_isDisposed) {
+        timer.cancel();
+        return;
+      }
+
+      if (timer.tick > 120) {
+        // 60 seconds timeout
         timer.cancel();
         isWaitingForSms.value = false;
         _showError('Failed to send verification code. Please try again.');
@@ -82,10 +97,7 @@ class OtpController extends GetxController {
       final newVerificationId = args['verificationId'] ?? '';
 
       if (newVerificationId.isNotEmpty) {
-        verificationId = newVerificationId;
-        resendToken = args['resendToken'];
-        isWaitingForSms.value = false;
-        _startResendTimer();
+        updateVerificationSession(newVerificationId, args['resendToken']);
         timer.cancel();
       }
     });
@@ -317,6 +329,8 @@ class OtpController extends GetxController {
 
   @override
   void onClose() {
+    _isDisposed = true;
+    _pollingTimer?.cancel();
     _resendTimer?.cancel();
     super.onClose();
   }

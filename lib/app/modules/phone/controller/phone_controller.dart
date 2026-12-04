@@ -78,17 +78,6 @@ class PhoneController extends GetxController {
 
     isSending.value = true;
 
-    // Navigate immediately for better UX - don't wait for SMS
-    Get.toNamed(
-      AppRoutes.otp,
-      arguments: {
-        'phoneNumber': fullPhone,
-        'verificationId': '', // Will be set when codeSent callback fires
-        'resendToken': null,
-        'isSending': true, // Flag to show loading on OTP screen
-      },
-    );
-
     try {
       final AuthService auth = Get.isRegistered<AuthService>()
           ? Get.find<AuthService>()
@@ -97,6 +86,7 @@ class PhoneController extends GetxController {
       await auth.verifyPhoneNumber(
         phoneNumber: fullPhone,
         verificationCompleted: (PhoneAuthCredential credential) async {
+          isSending.value = false;
           try {
             final userCredential = await FirebaseAuth.instance
                 .signInWithCredential(credential);
@@ -124,13 +114,17 @@ class PhoneController extends GetxController {
 
           // If this was a review/test number or error occurred on test digits, seamlessly fallback to demo
           if (isDemoNumber(digits) || digits.contains('555') || digits.contains('1234')) {
-            if (Get.currentRoute == AppRoutes.otp && Get.isRegistered<OtpController>()) {
-              final otpCtrl = Get.find<OtpController>();
-              otpCtrl.verificationId = 'demo_review_verification_id';
-              otpCtrl.isWaitingForSms.value = false;
-              otpCtrl.startTimer();
-              return;
-            }
+            Get.toNamed(
+              AppRoutes.otp,
+              arguments: {
+                'phoneNumber': fullPhone,
+                'verificationId': 'demo_review_verification_id',
+                'resendToken': null,
+                'isSending': false,
+                'isDemo': true,
+              },
+            );
+            return;
           }
 
           // Don't show session-expired errors - they're usually stale callbacks after successful verification
@@ -142,63 +136,42 @@ class PhoneController extends GetxController {
             }
           }
 
-          if (Get.currentRoute == AppRoutes.otp) {
-            if (Get.isRegistered<OtpController>()) {
-              final otpCtrl = Get.find<OtpController>();
-              if (otpCtrl.isVerified.value || otpCtrl.isDisposed) {
-                return;
-              }
-              final verificationId =
-                  Get.arguments['verificationId']?.toString() ?? '';
-              if (verificationId.isNotEmpty) {
-                otpCtrl.verificationId = verificationId;
-                otpCtrl.isWaitingForSms.value = false;
-                otpCtrl.startTimer();
-                return;
-              }
-            }
-            Get.back();
-          }
-
-          if (!error.code.contains('session-expired') &&
-              !(error.message?.contains('session-expired') ?? false)) {
-            Get.snackbar(
-              'Verification failed',
-              error.message ?? error.code,
-              snackPosition: SnackPosition.TOP,
-              backgroundColor: Colors.red,
-              colorText: Colors.white,
-            );
-          }
+          Get.snackbar(
+            'Verification failed',
+            error.message ?? error.code,
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
         },
         codeSent: (String verificationId, int? resendToken) {
           _cachedVerificationId = verificationId;
           _resendToken = resendToken;
           isSending.value = false;
-          if (Get.currentRoute == AppRoutes.otp) {
-            Get.arguments['verificationId'] = verificationId;
-            Get.arguments['resendToken'] = resendToken;
-            Get.arguments['isSending'] = false;
-            if (Get.isRegistered<OtpController>()) {
-              final otpCtrl = Get.find<OtpController>();
-              otpCtrl.verificationId = verificationId;
-              otpCtrl.resendToken = resendToken;
-              otpCtrl.isWaitingForSms.value = false;
-              otpCtrl.startTimer();
-            }
+
+          if (Get.currentRoute == AppRoutes.otp && Get.isRegistered<OtpController>()) {
+            final otpCtrl = Get.find<OtpController>();
+            otpCtrl.updateVerificationSession(verificationId, resendToken);
+            return;
           }
+
+          Get.toNamed(
+            AppRoutes.otp,
+            arguments: {
+              'phoneNumber': fullPhone,
+              'verificationId': verificationId,
+              'resendToken': resendToken,
+              'isSending': false,
+            },
+          );
         },
         codeAutoRetrievalTimeout: (String verificationId) {
           _cachedVerificationId = verificationId;
           isSending.value = false;
-          if (Get.currentRoute == AppRoutes.otp) {
-            Get.arguments['verificationId'] = verificationId;
-            Get.arguments['isSending'] = false;
-            if (Get.isRegistered<OtpController>()) {
-              final otpCtrl = Get.find<OtpController>();
-              otpCtrl.verificationId = verificationId;
-              otpCtrl.isWaitingForSms.value = false;
-              otpCtrl.startTimer();
+          if (Get.isRegistered<OtpController>()) {
+            final otpCtrl = Get.find<OtpController>();
+            if (otpCtrl.verificationId.isEmpty) {
+              otpCtrl.updateVerificationSession(verificationId, _resendToken);
             }
           }
         },
@@ -207,9 +180,6 @@ class PhoneController extends GetxController {
     } catch (e) {
       isSending.value = false;
       print('Phone verification call error: $e');
-      if (Get.currentRoute == AppRoutes.otp) {
-        Get.back();
-      }
       Get.snackbar(
         'Error',
         e.toString(),

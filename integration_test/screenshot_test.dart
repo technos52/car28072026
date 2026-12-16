@@ -1,7 +1,8 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:DealMatee/app/routes/app_routes.dart';
 import 'package:DealMatee/main.dart' as app;
 
 void main() {
@@ -103,34 +104,28 @@ void main() {
       }
     }
 
-    // 10. Navigate to Profile -> Verify Documents -> PAN Card -> Choose from Gallery (iOS)
-    final profileTabAgain = find.text('Profile');
-    if (profileTabAgain.evaluate().isNotEmpty) {
-      await tester.tap(profileTabAgain.first);
+    // 10. Open Document Verification -> PAN Card -> Upload Sheet -> Choose from Gallery (iOS)
+    Get.toNamed(
+      AppRoutes.verificationDocs,
+      arguments: {'onboarding': false},
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await binding.takeScreenshot('09_verification_docs_screen');
+    await Future.delayed(const Duration(seconds: 1));
+
+    final panCard = find.text('PAN Card');
+    if (panCard.evaluate().isNotEmpty) {
+      await tester.tap(panCard.first);
       await tester.pumpAndSettle(const Duration(seconds: 2));
-    }
+      await binding.takeScreenshot('10_upload_sheet_with_gallery');
+      await Future.delayed(const Duration(seconds: 3));
 
-    final verifyDocsItem = find.text('Verify Documents');
-    if (verifyDocsItem.evaluate().isNotEmpty) {
-      await tester.ensureVisible(verifyDocsItem.first);
-      await tester.tap(verifyDocsItem.first);
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-      await binding.takeScreenshot('09_verification_docs_screen');
-
-      final panCard = find.text('PAN Card');
-      if (panCard.evaluate().isNotEmpty) {
-        await tester.tap(panCard.first);
-        await tester.pumpAndSettle(const Duration(seconds: 2));
-        await binding.takeScreenshot('10_upload_sheet_with_gallery');
-        await Future.delayed(const Duration(seconds: 2));
-
-        final galleryOption = find.text('Choose from Gallery');
-        if (galleryOption.evaluate().isNotEmpty) {
-          await tester.tap(galleryOption.first);
-          // Pump briefly without settling since native iOS PHPicker opens over Flutter
-          await tester.pump(const Duration(seconds: 3));
-          await Future.delayed(const Duration(seconds: 3));
-        }
+      final galleryOption = find.text('Choose from Gallery');
+      if (galleryOption.evaluate().isNotEmpty) {
+        await tester.tap(galleryOption.first);
+        // Pump briefly without settling since native iOS PHPicker opens over Flutter
+        await tester.pump(const Duration(seconds: 4));
+        await Future.delayed(const Duration(seconds: 3));
       }
     }
   });

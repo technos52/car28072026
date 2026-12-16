@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/database/database_service.dart';
 import '../../../../core/services/storage_service.dart';
@@ -264,56 +265,57 @@ class VerificationDocsController extends GetxController {
     }
   }
 
-  Future<void> pickPan() async {
-    final String? path = await _pickSingleFile();
-    if (path != null) {
+  /// Pick a verification document for [documentType] ('pan', 'aadhaar', or 'address')
+  /// from [source] ('gallery', 'camera', or 'file').
+  Future<void> pickDocument(
+    String documentType, {
+    String source = 'file',
+  }) async {
+    final String? path = switch (source) {
+      'gallery' => await _pickImage(ImageSource.gallery),
+      'camera' => await _pickImage(ImageSource.camera),
+      _ => await _pickSingleFile(),
+    };
+    if (path == null) return;
+
+    if (documentType == 'pan') {
       panPath.value = path;
       _box.write(_keyPan, path);
       isUploadingPan.value = true;
-      _recomputeProgress();
-
-      Toast.showInfo('Document selected. Uploading in background...');
-
-      uploadDocumentToFirebase('pan', path).catchError((e) {
-        print('Error uploading PAN: $e');
-        Toast.showError('Failed to upload PAN document. Please try again.');
-      });
-    }
-  }
-
-  Future<void> pickAadhaar() async {
-    final String? path = await _pickSingleFile();
-    if (path != null) {
+    } else if (documentType == 'aadhaar') {
       aadhaarPath.value = path;
       _box.write(_keyAadhaar, path);
       isUploadingAadhaar.value = true;
-      _recomputeProgress();
-
-      Toast.showInfo('Document selected. Uploading in background...');
-
-      uploadDocumentToFirebase('aadhaar', path).catchError((e) {
-        print('Error uploading Aadhaar: $e');
-        Toast.showError('Failed to upload Aadhaar document. Please try again.');
-      });
-    }
-  }
-
-  Future<void> pickAddressProof() async {
-    final String? path = await _pickSingleFile();
-    if (path != null) {
+    } else if (documentType == 'address') {
       addressPath.value = path;
       _box.write(_keyAddress, path);
       isUploadingAddress.value = true;
-      _recomputeProgress();
-
-      Toast.showInfo('Document selected. Uploading in background...');
-
-      uploadDocumentToFirebase('address', path).catchError((e) {
-        print('Error uploading Address Proof: $e');
-        Toast.showError('Failed to upload Address Proof. Please try again.');
-      });
+    } else {
+      return;
     }
+
+    _recomputeProgress();
+    Toast.showInfo('Document selected. Uploading in background...');
+
+    final String label = switch (documentType) {
+      'pan' => 'PAN document',
+      'aadhaar' => 'Aadhaar document',
+      _ => 'Address Proof',
+    };
+    uploadDocumentToFirebase(documentType, path).catchError((e) {
+      print('Error uploading $label: $e');
+      Toast.showError('Failed to upload $label. Please try again.');
+    });
   }
+
+  Future<void> pickPan({String source = 'file'}) =>
+      pickDocument('pan', source: source);
+
+  Future<void> pickAadhaar({String source = 'file'}) =>
+      pickDocument('aadhaar', source: source);
+
+  Future<void> pickAddressProof({String source = 'file'}) =>
+      pickDocument('address', source: source);
 
   Future<void> removeDocument(String documentType) async {
     String? oldPath;
@@ -400,6 +402,29 @@ class VerificationDocsController extends GetxController {
       } catch (e) {
         print('Error updating database after removing document: $e');
       }
+    }
+  }
+
+  Future<String?> _pickImage(ImageSource source) async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? file = await picker.pickImage(
+        source: source,
+        imageQuality: 85,
+      );
+      if (file == null || file.path.isEmpty) {
+        return null;
+      }
+      return file.path;
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to pick image: ${e.toString()}',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return null;
     }
   }
 

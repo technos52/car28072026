@@ -33,52 +33,120 @@ class PrivacyPolicyView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppText(
-              'Privacy Policy for Peirlo',
+              'Privacy Policy for Deal Matee App',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: AppColor.secondary,
               ),
             ),
-            SizedBox(height: 16),
+            SizedBox(height: 8),
             AppText(
-              'Last Updated: March 2026',
+              'Last Updated: 21/3/2026',
               style: TextStyle(
                 fontSize: 14,
                 color: AppColor.gray600,
                 fontStyle: FontStyle.italic,
               ),
             ),
+            SizedBox(height: 16),
+            AppText(
+              'Welcome to Deal Matee. Your privacy is important to us. This Privacy Policy explains how we collect, use, and protect your information when you use our mobile application (“App”).',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColor.textcolor,
+                height: 1.5,
+              ),
+            ),
             SizedBox(height: 24),
             _PolicySection(
               title: '1. Information We Collect',
               content:
-                  'We collect information you provide directly to us, such as when you create or modify your account, upload car listings, or communicate with us. This information may include your name, email, phone number, and any documents provided for verification purposes (e.g., PAN, Aadhaar).',
+                  'We collect the following types of information from users (car dealers):\n\n'
+                  'a. Personal Information\n'
+                  '• Full Name\n'
+                  '• Mobile Number\n'
+                  '• Email Address\n'
+                  '• Business Name (if applicable)\n'
+                  '• Location (State, City, Pincode)\n\n'
+                  'b. Vehicle Information\n'
+                  '• Car details (Brand, Model, Year, Fuel Type, Transmission, Color)\n'
+                  '• Kilometers Driven\n'
+                  '• Price and Description\n'
+                  '• Car Images\n\n'
+                  'c. Documents for Verification\n'
+                  'To ensure trust and authenticity, we collect:\n'
+                  '• ID Proof (Aadhar Card, PAN Card, etc.)\n'
+                  '• Vehicle Documents (RC, Insurance, etc.)\n'
+                  'These documents are reviewed and verified by our admin team.',
             ),
             _PolicySection(
               title: '2. How We Use Your Information',
               content:
-                  'We use the information we collect to provide, maintain, and improve our services, such as to facilitate car listings, verify seller identity, and communicate with you about your account and transactions.',
+                  'We use your data for the following purposes:\n'
+                  '• To create and manage your account\n'
+                  '• To verify dealer identity and vehicle authenticity\n'
+                  '• To publish car listings on the platform\n'
+                  '• To improve app functionality and user experience\n'
+                  '• To communicate updates, approvals, or rejections\n'
+                  '• To prevent fraud and ensure platform safety',
             ),
             _PolicySection(
-              title: '3. Data Storage and Security',
+              title: '3. Admin Verification',
               content:
-                  'We use industry-standard security measures to protect your personal information. Your data is stored securely using Firebase and local encrypted storage. We do not share your sensitive documents with third parties without your explicit consent.',
+                  'All dealer accounts and vehicle listings are subject to manual verification by our admin team.\n'
+                  'We may approve, reject, or request additional documents for verification purposes.',
             ),
             _PolicySection(
-              title: '4. Your Choices',
+              title: '4. Data Sharing',
               content:
-                  'You may update or correct your profile information at any time by logging into your account. You can also request the deletion of your account and associated data by contacting our support team.',
+                  'We do not sell your personal information. However, we may share:\n'
+                  '• Public listing details (car info, dealer name, contact number) visible to users\n'
+                  '• Information with legal authorities if required by law',
             ),
             _PolicySection(
-              title: '5. Changes to This Policy',
+              title: '5. Data Security',
               content:
-                  'We may update this privacy policy from time to time. If we make significant changes, we will notify you through the app or by other means.',
+                  'We implement appropriate security measures to protect your data, including:\n'
+                  '• Secure servers and encrypted storage\n'
+                  '• Restricted access to sensitive documents\n'
+                  '• Regular monitoring for unauthorized access',
             ),
             _PolicySection(
-              title: '6. Contact Us',
+              title: '6. Data Retention',
               content:
-                  'If you have any questions about this Privacy Policy, please contact us at support@peirlo.com.',
+                  'We retain your information:\n'
+                  '• As long as your account is active\n'
+                  '• As required for legal or verification purposes\n'
+                  'You can request account deletion anytime.',
+            ),
+            _PolicySection(
+              title: '7. Your Rights',
+              content:
+                  'You have the right to:\n'
+                  '• Access your personal data\n'
+                  '• Update or correct your information\n'
+                  '• Request deletion of your account\n'
+                  '• Withdraw consent (may affect app usage)',
+            ),
+            _PolicySection(
+              title: '8. Children’s Privacy',
+              content:
+                  'Deal Matee is not intended for users under the age of 18.\n'
+                  'We do not knowingly collect data from minors.',
+            ),
+            _PolicySection(
+              title: '9. Changes to This Policy',
+              content:
+                  'We may update this Privacy Policy from time to time.\n'
+                  'Users will be notified of significant changes through the app.',
+            ),
+            _PolicySection(
+              title: '10. Contact Us',
+              content:
+                  'If you have any questions or concerns, contact us:\n'
+                  'Email: harshtuteja8800@gmail.com\n'
+                  'Phone: 8448315995',
             ),
             SizedBox(height: 40),
           ],

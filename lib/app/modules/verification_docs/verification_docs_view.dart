@@ -97,53 +97,73 @@ class VerificationDocsView extends GetView<VerificationDocsController> {
                   fileName = _fileName(ctrl.aadhaarPath.value);
                 if (type == 'address')
                   fileName = _fileName(ctrl.addressPath.value);
-                return InkWell(
-                  onTap: () async {
-                    Navigator.pop(
-                      Get.context!,
-                    ); // Use Navigator.pop instead of Get.back()
-                    await Future.delayed(
-                      const Duration(milliseconds: 100),
-                    ); // Small delay
-                    if (type == 'pan') await ctrl.pickPan();
-                    if (type == 'aadhaar') await ctrl.pickAadhaar();
-                    if (type == 'address') await ctrl.pickAddressProof();
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColor.gray300,
-                        width: 1,
-                        strokeAlign: BorderSide.strokeAlignInside,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.insert_drive_file_outlined,
-                          color: AppColor.gray600,
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (fileName.isNotEmpty) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
                         ),
-                        const Wbox(8),
-                        Expanded(
-                          child: AppText(
-                            fileName.isEmpty ? 'Tap to choose file' : fileName,
-                            style: Ts.regular14(color: AppColor.textcolor),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: AppColor.gray100,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColor.gray300,
+                            width: 1,
                           ),
                         ),
-                        const Icon(
-                          Icons.upload_file_rounded,
-                          color: AppColor.gray600,
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.insert_drive_file_outlined,
+                              color: AppColor.secondary,
+                              size: 18,
+                            ),
+                            const Wbox(8),
+                            Expanded(
+                              child: AppText(
+                                fileName,
+                                style: Ts.regular14(color: AppColor.textcolor),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
+                    ],
+                    _UploadSourceOption(
+                      icon: Icons.photo_library_outlined,
+                      label: 'Choose from Gallery',
+                      onTap: () async {
+                        Navigator.pop(Get.context!);
+                        await Future.delayed(const Duration(milliseconds: 100));
+                        await ctrl.pickDocument(type, source: 'gallery');
+                      },
                     ),
-                  ),
+                    const Hbox(8),
+                    _UploadSourceOption(
+                      icon: Icons.photo_camera_outlined,
+                      label: 'Take Photo',
+                      onTap: () async {
+                        Navigator.pop(Get.context!);
+                        await Future.delayed(const Duration(milliseconds: 100));
+                        await ctrl.pickDocument(type, source: 'camera');
+                      },
+                    ),
+                    const Hbox(8),
+                    _UploadSourceOption(
+                      icon: Icons.upload_file_rounded,
+                      label: 'Choose File (PDF / Document)',
+                      onTap: () async {
+                        Navigator.pop(Get.context!);
+                        await Future.delayed(const Duration(milliseconds: 100));
+                        await ctrl.pickDocument(type, source: 'file');
+                      },
+                    ),
+                  ],
                 );
               }),
               const Hbox(8),
@@ -375,6 +395,55 @@ class VerificationDocsView extends GetView<VerificationDocsController> {
               );
             }),
             const Hbox(20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UploadSourceOption extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _UploadSourceOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColor.gray300,
+            width: 1,
+            strokeAlign: BorderSide.strokeAlignInside,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColor.secondary),
+            const Wbox(10),
+            Expanded(
+              child: AppText(
+                label,
+                style: Ts.regular14(color: AppColor.textcolor),
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColor.gray500,
+            ),
           ],
         ),
       ),

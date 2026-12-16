@@ -22,6 +22,22 @@
           }
         },
         {
+          "client_id": "1073666893011-f2qbgvbkm4q1u5bln92e94k6mrukqigt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.car.dealer",
+            "certificate_hash": "403dab91c3f3ba163269859beea7d0472effe38e"
+          }
+        },
+        {
+          "client_id": "1073666893011-gfm9npk7qp6iodhgrq69c5ug4q41ouid.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.car.dealer",
+            "certificate_hash": "a65ebed2c80c837a0297a4eaf48bbab16a38ed8f"
+          }
+        },
+        {
           "client_id": "1073666893011-uutqjt4hkidv6poumegfctqecov1jsse.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -47,10 +63,10 @@
               "client_type": 3
             },
             {
-              "client_id": "1073666893011-ts9eacgsuncb3hjooa924mvclesett8p.apps.googleusercontent.com",
+              "client_id": "1073666893011-qhvadf68ak7g74dhk92j1kt7p6ec4jjq.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.carDealer"
+                "bundle_id": "com.shailesh.DealMatee"
               }
             }
           ]
@@ -83,10 +99,10 @@
               "client_type": 3
             },
             {
-              "client_id": "1073666893011-ts9eacgsuncb3hjooa924mvclesett8p.apps.googleusercontent.com",
+              "client_id": "1073666893011-qhvadf68ak7g74dhk92j1kt7p6ec4jjq.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.carDealer"
+                "bundle_id": "com.shailesh.DealMatee"
               }
             }
           ]
@@ -134,6 +150,14 @@
           }
         },
         {
+          "client_id": "1073666893011-tet7ifag3oh0jrosb1roqbvfak0caskn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shailesh.DealMatee",
+            "certificate_hash": "a65ebed2c80c837a0297a4eaf48bbab16a38ed8f"
+          }
+        },
+        {
           "client_id": "1073666893011-0o4dm31e4r0uofm4gdiecui9dclgms66.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -151,10 +175,10 @@
               "client_type": 3
             },
             {
-              "client_id": "1073666893011-ts9eacgsuncb3hjooa924mvclesett8p.apps.googleusercontent.com",
+              "client_id": "1073666893011-qhvadf68ak7g74dhk92j1kt7p6ec4jjq.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.carDealer"
+                "bundle_id": "com.shailesh.DealMatee"
               }
             }
           ]

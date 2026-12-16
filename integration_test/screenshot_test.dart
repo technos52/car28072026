@@ -87,6 +87,50 @@ void main() {
         await tester.tap(firstCar.first);
         await tester.pumpAndSettle(const Duration(seconds: 2));
         await binding.takeScreenshot('08_car_detail_screen');
+
+        // Navigate back from car detail
+        final backBtn = find.byType(BackButton);
+        if (backBtn.evaluate().isNotEmpty) {
+          await tester.tap(backBtn.first);
+          await tester.pumpAndSettle(const Duration(seconds: 2));
+        } else {
+          final iosBack = find.byIcon(Icons.arrow_back_ios);
+          if (iosBack.evaluate().isNotEmpty) {
+            await tester.tap(iosBack.first);
+            await tester.pumpAndSettle(const Duration(seconds: 2));
+          }
+        }
+      }
+    }
+
+    // 10. Navigate to Profile -> Verify Documents -> PAN Card -> Choose from Gallery (iOS)
+    final profileTabAgain = find.text('Profile');
+    if (profileTabAgain.evaluate().isNotEmpty) {
+      await tester.tap(profileTabAgain.first);
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+    }
+
+    final verifyDocsItem = find.text('Verify Documents');
+    if (verifyDocsItem.evaluate().isNotEmpty) {
+      await tester.ensureVisible(verifyDocsItem.first);
+      await tester.tap(verifyDocsItem.first);
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+      await binding.takeScreenshot('09_verification_docs_screen');
+
+      final panCard = find.text('PAN Card');
+      if (panCard.evaluate().isNotEmpty) {
+        await tester.tap(panCard.first);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        await binding.takeScreenshot('10_upload_sheet_with_gallery');
+        await Future.delayed(const Duration(seconds: 2));
+
+        final galleryOption = find.text('Choose from Gallery');
+        if (galleryOption.evaluate().isNotEmpty) {
+          await tester.tap(galleryOption.first);
+          // Pump briefly without settling since native iOS PHPicker opens over Flutter
+          await tester.pump(const Duration(seconds: 3));
+          await Future.delayed(const Duration(seconds: 3));
+        }
       }
     }
   });
